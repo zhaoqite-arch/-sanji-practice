@@ -795,6 +795,9 @@ await step('复制到新目录改名后 file:// 打开：零网络请求、功�
   const html = fs.readFileSync(offlineSrc, 'utf8');
   assert.ok(!/<script[^>]+src=/.test(html), '离线版不应含外链脚本');
   assert.ok(!/<link[^>]+rel=["']stylesheet/.test(html), '离线版不应含外链样式');
+  const urlMatch = html.match(/window\.QUIZ_PUBLIC_URL=("(?:[^"\\]|\\.)*")/);
+  assert.ok(urlMatch, '离线版缺少 QUIZ_PUBLIC_URL');
+  const publishedUrl = JSON.parse(urlMatch[1]);
   const copyDir = path.join(tmpDir, '复制到别处');
   fs.mkdirSync(copyDir, { recursive: true });
   const copyFile = path.join(copyDir, '离线-三基三严.html');
@@ -837,7 +840,7 @@ await step('复制到新目录改名后 file:// 打开：零网络请求、功�
     await page.waitForSelector('#overlay .modal.share');
     await page.waitForFunction(() => { const i = document.querySelector('.qr-code'); return i && i.complete && i.naturalWidth > 0; });
     const pub = await page.inputValue('#public-link');
-    assert.equal(pub, 'https://zhaoqite-arch.github.io/sanji-practice/');
+    assert.equal(pub, publishedUrl);
     const decoded = await decodeQrFromLocator(page, page.locator('.qr-code'), path.join(SHOTS, 'offline_qr_modal.png'));
     assert.equal(decoded, pub);
     await closeModal(page);

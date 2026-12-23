@@ -1,0 +1,18 @@
+{
+  "url": "https://zhaoqite-arch.github.io/-sanji-practice/",
+  "file": "qr/sanji-sanyan-qr.png",
+  "width": 1080,
+  "height": 1080,
+  "bytes": 8390,
+  "sha256": "648f29dbb69d6372e75b38d5f5c42450f7a7f54d5b2bd27b10893503c77c8bb6",
+  "decoders": {
+    "jsQR": {
+      "ok": true,
+      "text": "https://zhaoqite-arch.github.io/-sanji-practice/"
+    },
+    "zxing": {
+      "ok": true,
+      "text": "https://zhaoqite-arch.github.io/-sanji-practice/"
+    }
+  }
+}

@@ -1,4 +1,8 @@
 
+> sanji-sanyan-practice@1.1.0 test:e2e
+> node tests/e2e.test.mjs
+
+
 [E2E 1] 首页、资源与切换题库
   ok   首页加载：医师 429 题、5 条速览、无外部请求、无脚本错误
   ok   切换题库弹窗：医师 ↔ 中医、中西医、针推（402 题）

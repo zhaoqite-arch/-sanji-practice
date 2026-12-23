@@ -1,4 +1,8 @@
 
+> sanji-sanyan-practice@1.1.0 test:core
+> node tests/core.test.mjs
+
+
 [1] 题库数据完整性（831 题，题号 / 原答案 / 原解析逐字段保留）
   ok   医师 429 题 + 中医类 402 题 = 831 题
   ok   题号连续且唯一，id 全局唯一
