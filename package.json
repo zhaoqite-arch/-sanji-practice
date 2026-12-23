@@ -1,0 +1,21 @@
+{
+  "name": "sanji-sanyan-practice",
+  "version": "1.1.0",
+  "private": true,
+  "description": "三基三严刷题（医师 429 题 + 中医、中西医、针推 402 题，共 831 题）：无需登录、可完全离线的纯静态刷题软件",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/core.test.mjs && node tests/e2e.test.mjs",
+    "test:core": "node tests/core.test.mjs",
+    "test:e2e": "node tests/e2e.test.mjs",
+    "build:offline": "python scripts/build_offline.py",
+    "qr": "node scripts/make_qr.mjs"
+  },
+  "devDependencies": {
+    "@zxing/library": "^0.21.3",
+    "jsqr": "^1.4.0",
+    "playwright-core": "^1.49.0",
+    "pngjs": "^7.0.0",
+    "qrcode": "^1.5.4"
+  }
+}
