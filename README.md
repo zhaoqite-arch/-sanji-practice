@@ -66,7 +66,7 @@ qr/sanji-sanyan-qr.png     扫码二维码 + sanji-sanyan-qr.verification.json�
 docs/TEST_REPORT.md        完整测试报告
 docs/logs/                 核心逻辑与端到端测试原始输出
 docs/screenshots/          E2E 自动截图（本地运行测试时生成，不随仓库提交）
-tests/                     core.test.mjs（37 项）+ e2e.test.mjs（21 项）
+tests/                     core.test.mjs（37 项）+ e2e.test.mjs（21 项）+ live.test.mjs（线上实测 6 项）
 scripts/                   离线版构建、二维码生成
 bootstrap/                 首次部署脚本与补丁（从原公开网页取回原始文件并校验哈希）
 package.json               测试与构建脚本
@@ -87,6 +87,7 @@ npm install
 npm test                            # 37 项核心逻辑测试 + 21 项浏览器端到端测试
 npm run test:core
 npm run test:e2e
+node tests/live.test.mjs https://zhaoqite-arch.github.io/-sanji-practice/   # 可选：线上实测（不随 npm test 运行）
 ```
 
 - 如浏览器不在默认路径，设置环境变量 `EDGE_PATH` 指向 `msedge.exe` / `chrome.exe`。
@@ -113,6 +114,8 @@ node scripts/make_qr.mjs https://zhaoqite-arch.github.io/sanji-practice/
 5. 通过 `actions/configure-pages`、`actions/upload-pages-artifact`、`actions/deploy-pages` 发布到 GitHub Pages（站点根目录为 `_site/`）。
 
 也可以在仓库 `Settings → Pages` 查看发布状态；站点内容与仓库根目录的站点文件一致。
+
+> 首次使用 GitHub Pages 时需在仓库 `Settings → Pages → Build and deployment` 把 `Source` 选为 `GitHub Actions`（一次即可）。工作流里 `actions/configure-pages` 的 `enablement` 选项无法用默认 `GITHUB_TOKEN` 开启 Pages，需先手动开启，之后每次推送都会自动构建与部署。
 
 ## 说明
 
