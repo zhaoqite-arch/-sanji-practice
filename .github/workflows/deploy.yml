@@ -33,6 +33,14 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Extract bootstrap payload (first run only)
+        if: ${{ hashFiles('questions.js') == '' }}
+        run: |
+          test -f bootstrap/payload.b64
+          base64 -d bootstrap/payload.b64 | tar -xzf - -C .
+          rm -f bootstrap/payload.b64
+          ls -la
+
       - name: Bootstrap project files from original public site and patches (first run only)
         if: ${{ hashFiles('questions.js') == '' }}
         run: bash bootstrap/bootstrap.sh
