@@ -57,13 +57,16 @@ styles.css / app.js        界面与交互
 questions.js               题库数据（831 题，含 2 处 review 标注）
 core.js                    纯逻辑规则（状态、统计、搜索、考试、备份校验）
 qr.js                      二维码生成（内置 Kawasaki Arase 的 QRCode 库，MIT）
-logo.svg / medicine.webp   图标与首页插图
+logo.svg                   站点图标
+hero.js                    首页插图（原 medicine.webp 的 base64 文本），页面不再依赖二进制图片
 offline/sanji-sanyan-offline.html   离线单文件（构建产物）
-qr/sanji-sanyan-qr.png     扫码二维码 + sanji-sanyan-qr.verification.json
+qr/sanji-sanyan-qr.png     扫码二维码 + sanji-sanyan-qr.verification.json（由 Actions 生成并双解码校验）
 docs/TEST_REPORT.md        完整测试报告
-docs/screenshots/          E2E 自动截图（窄屏、待核对标注、离线版等）
+docs/logs/                 核心逻辑与端到端测试原始输出
+docs/screenshots/          E2E 自动截图（本地运行测试时生成，不随仓库提交）
 tests/                     core.test.mjs（37 项）+ e2e.test.mjs（21 项）
 scripts/                   离线版构建、二维码生成
+bootstrap/                 首次部署脚本与补丁（从原公开网页取回原始文件并校验哈希）
 package.json               测试与构建脚本
 ```
 
@@ -98,7 +101,14 @@ node scripts/make_qr.mjs https://zhaoqite-arch.github.io/sanji-practice/
 
 ## 部署
 
-仓库根目录即 GitHub Pages 站点根目录（已含 `.nojekyll`）。在仓库 `Settings → Pages` 选择 `Deploy from a branch`，分支 `main`、目录 `/ (root)` 即可。
+推送到 `main` 后由 GitHub Actions（`.github/workflows/deploy.yml`）自动完成：
+
+1. 首次运行时执行 `bootstrap/bootstrap.sh`：从原公开网页取回 8 个原始文件并校验 SHA-256，应用补丁生成站点、`hero.js` 与离线单文件，并与本地已验证版本的 SHA-256 逐一比对（9/9 一致）；
+2. 生成扫码二维码 PNG 并用 jsQR + ZXing 双解码校验；
+3. 把生成结果回写仓库 `main`（提交信息带 `[skip ci]`，避免循环触发）；
+4. 通过 `actions/configure-pages`、`actions/upload-pages-artifact`、`actions/deploy-pages` 发布到 GitHub Pages（站点根目录为 `_site/`）。
+
+也可以在仓库 `Settings → Pages` 查看发布状态；站点内容与仓库根目录的站点文件一致。
 
 ## 说明
 

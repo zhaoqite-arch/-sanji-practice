@@ -127,7 +127,7 @@ function home(){
   const cards=[['shuffle','随机练习','随机抽取 20 题','random'],['exam','模拟考试',state.exam?'继续未交卷的考试':'限时答题，交卷评分','exam'],['notes','错题本',a.wrong+' 题待复习','wrong'],['star','我的收藏','已收藏 '+a.saved+' 题','saved']];
   return `<section class="hero">
     <svg class="pulse" viewBox="0 0 660 270" aria-hidden="true" preserveAspectRatio="none"><g fill="none" stroke="#fff"><path d="M0 133h58l13-14 14 23 12-33 15 67 15-113 18 78 17-16 9 8h133m126 0h74l15-27 14 43 11-16h120" stroke-width="2.5" stroke-linejoin="round"/><circle cx="394" cy="130" r="245" stroke-width="1.5" opacity=".55"/><circle cx="394" cy="130" r="215" opacity=".6"/><circle cx="394" cy="130" r="180" fill="#fff" opacity=".15"/></g></svg>
-    <img class="hero-art" src="./medicine.webp" width="1536" height="1024" alt="" fetchpriority="high">
+    <img class="hero-art" src="${window.QUIZ_MEDICINE||'./medicine.webp'}" width="1536" height="1024" alt="" fetchpriority="high">
     <div class="hero-panel">
     <div class="bank-line ${b}"><h1>${bankName(b)}</h1><button data-do="banks" class="switch">${icon('switch',16)}切换题库</button></div>
     <div class="stat-line"><span>已练 <b>${a.done}</b> / ${a.total} 题</span><span>正确率 <b>${a.rate}</b></span></div>

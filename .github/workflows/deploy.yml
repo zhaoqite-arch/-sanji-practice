@@ -1,0 +1,86 @@
+name: Build and deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Bootstrap project files from original public site and patches (first run only)
+        if: ${{ hashFiles('questions.js') == '' }}
+        run: bash bootstrap/bootstrap.sh
+
+      - name: Install QR tooling and generate verified QR PNG
+        run: |
+          npm install --no-save --no-audit --no-fund --ignore-scripts qrcode@1.5.4 pngjs@7.0.0 jsqr@1.4.0 @zxing/library@0.21.3
+          node scripts/make_qr.mjs https://zhaoqite-arch.github.io/sanji-practice/
+
+      - name: Commit generated files back to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git add -f qr/sanji-sanyan-qr.png qr/sanji-sanyan-qr.verification.json
+          if git diff --cached --quiet; then
+            echo "No generated changes to commit."
+          else
+            git commit -m "chore: 生成站点、离线版与二维码 [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Assemble static site
+        run: |
+          mkdir -p _site/offline _site/qr
+          cp index.html styles.css app.js core.js qr.js questions.js logo.svg hero.js .nojekyll _site/
+          cp offline/sanji-sanyan-offline.html _site/offline/
+          cp qr/sanji-sanyan-qr.png qr/sanji-sanyan-qr.verification.json _site/qr/
+          printf 'User-agent: *\nAllow: /\n' > _site/robots.txt
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

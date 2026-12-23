@@ -1,0 +1,76 @@
+--- a/app.js
++++ b/app.js
+@@ -97,11 +97,14 @@
+   const saved=!!state.stars[q.id], title=saved?'取消收藏':'收藏本题';
+   return `<button class="star ${saved?'saved':''}" aria-label="${title}" title="${title}" aria-pressed="${saved}" data-do="star" data-id="${q.id}">${icon('star',big?23:20,saved)}${big?`<span class="wide">${saved?'已收藏':'收藏'}</span>`:''}</button>`;
+ }
++function reviewTag(q){
++  return q.review?`<span class="review-tag" title="原题存在疑点，原文与原答案已保留，请核对">${icon('info',12)}待核对</span>`:'';
++}
+ function rows(data,showAnswer=false){
+   return data.map(q=>`<div class="qrow ${showAnswer?'revealed':''}">
+     <button class="row-open" data-do="open" data-id="${q.id}">
+     <span class="row-id">${String(q.n).padStart(3,'0')}</span>
+-    <span class="row-text">${(view.bank==='all'||view.page==='history')?`<small>${shortName(q.bank)}</small>`:''}${esc(q.text)}
++    <span class="row-text">${(view.bank==='all'||view.page==='history')?`<small>${shortName(q.bank)}</small>`:''}${reviewTag(q)}${esc(q.text)}
+     ${showAnswer?`<span class="row-answer">答案 ${q.correct}　${esc(q.choices[letters.indexOf(q.correct)])}</span>`:''}</span>
+     ${statusTag(q)}</button>${star(q)}</div>`).join('');
+ }
+@@ -124,7 +127,7 @@
+   const cards=[['shuffle','随机练习','随机抽取 20 题','random'],['exam','模拟考试',state.exam?'继续未交卷的考试':'限时答题，交卷评分','exam'],['notes','错题本',a.wrong+' 题待复习','wrong'],['star','我的收藏','已收藏 '+a.saved+' 题','saved']];
+   return `<section class="hero">
+     <svg class="pulse" viewBox="0 0 660 270" aria-hidden="true" preserveAspectRatio="none"><g fill="none" stroke="#fff"><path d="M0 133h58l13-14 14 23 12-33 15 67 15-113 18 78 17-16 9 8h133m126 0h74l15-27 14 43 11-16h120" stroke-width="2.5" stroke-linejoin="round"/><circle cx="394" cy="130" r="245" stroke-width="1.5" opacity=".55"/><circle cx="394" cy="130" r="215" opacity=".6"/><circle cx="394" cy="130" r="180" fill="#fff" opacity=".15"/></g></svg>
+-    <img class="hero-art" src="./medicine.webp" width="1536" height="1024" alt="" fetchpriority="high">
++    <img class="hero-art" src="${window.QUIZ_MEDICINE||'./medicine.webp'}" width="1536" height="1024" alt="" fetchpriority="high">
+     <div class="hero-panel">
+     <div class="bank-line ${b}"><h1>${bankName(b)}</h1><button data-do="banks" class="switch">${icon('switch',16)}切换题库</button></div>
+     <div class="stat-line"><span>已练 <b>${a.done}</b> / ${a.total} 题</span><span>正确率 <b>${a.rate}</b></span></div>
+@@ -148,8 +151,11 @@
+   let filters=[['all','全部 '+a.total],['new','未做 '+a.new],['correct','答对 '+a.right],['wrong','答错 '+a.wrong]];
+   if(p==='wrong') filters=[['wrong','待复习 '+a.wrong],['correct','已掌握 '+a.right],['all','全部错题 '+a.total]];
+   const categories=[['','全部分类'],...['基本技能','基本理论','基础知识'].map(s=>[s,s])];
++  const flagged=list(f.bank).filter(q=>q.review).length;
++  const flagNote=flagged?`<p class="catalog-note" role="note">${icon('info',18)}<span>当前范围有 <b>${flagged}</b> 道原题存在答案或解析疑点，题号旁已标注“待核对”。原题号、原答案与原解析均按原样保留，未作改动；点开题目可查看详细说明。</span></p>`:'';
+   return `<section class="library">
+     <div class="title-line"><h1>${titles[p]}</h1><button class="switch" data-do="banks">${icon('switch',16)}${f.bank==='all'?'全部题库':bankName(f.bank)}</button></div>
++    ${flagNote}
+     <div class="collection-control">
+       <div class="filterbar">${chips(filters,f.filter,'filter')}
+       ${searchBox(f.term)}</div>
+@@ -181,7 +187,8 @@
+   currentSet=data;
+   if(!data.length){
+     const noData=!query(state,{bank:f.bank,page:p}).length;
+-    target.innerHTML=empty(noData&&p!=='library'&&!f.term?p:'search');
++    const wrongCleared=p==='wrong'&&f.filter==='wrong'&&!f.term&&!f.category;
++    target.innerHTML=empty(wrongCleared||(noData&&p!=='library'&&!f.term)?p:'search');
+     return;
+   }
+   const label=p==='wrong'?'重练错题':'开始练习';
+@@ -252,6 +259,9 @@
+   const atLast=v.pos===n-1;
+   const mainLabel=atLast?(exam?'交卷':review?'返回成绩':v.study?'结束背题':'结束练习'):'下一题';
+   const count=Object.keys(picks).length;
++  const reviewNote=q.review?(shown&&!exam
++    ?`<div class="review-alert" role="note"><div class="review-head">${icon('info',19)}<strong>${esc(q.review.title)}</strong></div><p>${esc(q.review.note)}</p><p class="review-keep">原题号 ${q.n}、原答案 ${q.correct} 及原解析均按原文保留，未作改动，请以教材或原卷为准。</p></div>`
++    :`<div class="review-alert brief" role="note"><div class="review-head">${icon('info',19)}<strong>${esc(q.review.title)}</strong></div><p>${esc(q.review.brief)}</p><p class="review-keep">原题号、原答案与原解析均按原文保留，未作改动；详细说明见答案解析。</p></div>`):'';
+   return `<div class="reader ${state.large?'large':''}">
+     <header class="read-head"><div class="read-wrap">
+       <button class="return" aria-label="返回" data-do="back">${icon('back',24)}<span class="wide">${label}</span></button>
+@@ -266,6 +276,7 @@
+       ${progress({done:v.pos+1,total:n})}
+       <article class="paper">
+         <div class="stem"><h1>${badge}${esc(q.text)}</h1></div>
++        ${reviewNote}
+         <div class="options" role="group" aria-label="选项">${options}</div>
+         ${feedback}
+       </article>
+@@ -364,7 +375,7 @@
+     <p class="description">共练习 ${a.done} 题，收藏 ${a.saved} 题，待复习 ${a.wrong} 题。换设备、切换浏览器或清除缓存前，请先导出备份。</p>
+     <div class="actions"><button class="secondary" data-do="export">${icon('download',18)}导出备份</button><button class="secondary" data-do="import">${icon('upload',18)}导入备份</button></div>
+     <h3>题库说明</h3>
+-    <p class="description">医师 429 题，中医、中西医、针推 402 题。答案沿用原题库，中医类题目另附原题解析。仅供考试复习，遇到疑问请核对教材。</p>
++    <p class="description">医师 429 题，中医、中西医、针推 402 题，共 831 题。答案沿用原题库，中医类题目另附原题解析。其中中医类第 267 题（原解析写“故选 F”，但本题没有选项 F）与第 402 题（原解析提到“血热妄行”，但选项中没有）已醒目标注“待核对”，原题号、原答案与原解析均未改动。仅供考试复习，遇到疑问请核对教材。</p>
+     <p class="description">正确率按每道已练题的最近一次作答计算。背题不计分，错题重答正确后移入「已掌握」。</p>
+     <button class="text-link reset" data-do="reset">清空本机记录</button></div>`);
+ }
