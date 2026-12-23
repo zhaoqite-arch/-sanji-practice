@@ -7,3 +7,4 @@ docs/screenshots/
 medicine.webp
 qr/sanji-sanyan-qr.png
 qr/sanji-sanyan-qr.verification.json
+!docs/logs/*.log
