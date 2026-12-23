@@ -8,6 +8,14 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 SITE="https://sanji-practice.secretmongoose32.chatgpt.site"
+# 站点公开地址：部署工作流会按“账号名 + 仓库名”注入；未注入时用预期地址。
+SITE_URL="${SITE_URL:-https://zhaoqite-arch.github.io/sanji-practice/}"
+case "$SITE_URL" in
+  */) ;;
+  *) SITE_URL="$SITE_URL/" ;;
+esac
+export SITE_URL
+echo "站点地址：$SITE_URL"
 rm -rf _orig && mkdir -p _orig
 for f in index.html styles.css questions.js core.js qr.js app.js logo.svg medicine.webp; do
   echo "fetch $f"
@@ -94,10 +102,10 @@ Path('hero.js').write_text('window.QUIZ_MEDICINE="data:image/webp;base64,' + bas
 print('hero.js 已由 medicine.webp 生成')
 PYEOF
 
-python3 scripts/build_offline.py --url "https://zhaoqite-arch.github.io/sanji-practice/"
+python3 scripts/build_offline.py --url "$SITE_URL"
 
 python3 - <<'PYEOF'
-import hashlib
+import hashlib, os
 from pathlib import Path
 EXPECT = {
     'index.html': 'd8d1152d74b64a25af288b92fe469c9384aeef4643280cf89af701beeb8769cd',
@@ -108,11 +116,16 @@ EXPECT = {
     'app.js': 'cadfa29a8fa105ca6cb111a0a0626a1d24e48944aed7ffe68c2b9f3bb41f2c1c',
     'logo.svg': 'c3febac5964a3153d71fa0d5797050e3f8b24d891ba3b19fed4e1d171577b7ad',
     'hero.js': 'e6cb1275d71d0dcb833895eeeac8875873efa7ee3310bc8a965d5b71378da45d',
-    'offline/sanji-sanyan-offline.html': '509a0d483eaa47188ceef402de7ace433c65633029d79b070d7f89cb852bce28',
 }
 for name, want in EXPECT.items():
     got = hashlib.sha256(Path(name).read_bytes()).hexdigest()
     assert got == want, f'生成文件校验失败 {name}: {got}'
+# 离线单文件内嵌了站点公开地址（随仓库名变化）：先把地址归一化为占位符再校验，保证其余内容逐字节一致。
+site = os.environ['SITE_URL']
+raw = Path('offline/sanji-sanyan-offline.html').read_text(encoding='utf-8')
+assert raw.count(site) == 1, '离线单文件中的站点地址数量与预期不符'
+got = hashlib.sha256(raw.replace(site, '__SITE_URL__').encode('utf-8')).hexdigest()
+assert got == 'bf85097c4801ff72e4e8c1bfc161bb8012ad95bdcad3e56a702c352e51f701c4', f'离线单文件校验失败: {got}'
 print('生成文件 SHA-256 校验通过：与本地已验证版本完全一致（9/9）')
 PYEOF
 

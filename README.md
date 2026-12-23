@@ -2,10 +2,12 @@
 
 面向医师、中医、中西医、针推的纯静态刷题网页：**无需登录、无后端、无第三方统计或注入脚本、无外部请求**，打开即刷。支持在线访问，也提供可完全离线的单文件 HTML。
 
-- **在线入口（GitHub Pages）**：<https://zhaoqite-arch.github.io/sanji-practice/>
+- **在线入口（GitHub Pages）**：<https://zhaoqite-arch.github.io/-sanji-practice/>
 - **扫码二维码**：`qr/sanji-sanyan-qr.png`（1080×1080，已用 jsQR 与 ZXing 双解码校验，内容为上面的网址）
 - **离线单文件**：`offline/sanji-sanyan-offline.html`（约 674 KB，CSS / JS / 图标 / 插图全部内联，`file://` 双击即可用，零网络请求）
 - **测试报告**：`docs/TEST_REPORT.md`
+
+> 仓库名以实际创建结果为准：当前仓库为 `zhaoqite-arch/-sanji-practice`（开头带连字符），因此 Pages 地址对应为 `https://zhaoqite-arch.github.io/-sanji-practice/`。工作流会按“账号名 + 仓库名”自动解析站点地址并重建离线版与二维码；若之后把仓库改名为 `sanji-practice`，重新触发一次工作流即可得到 `https://zhaoqite-arch.github.io/sanji-practice/`。
 
 > 大陆网络可达性：GitHub Pages 在中国大陆的可达性并不稳定，本仓库发布后的实测结果如实记录在 `docs/TEST_REPORT.md` 中。若在线入口打不开，请直接使用离线单文件，或参考报告中的国内托管方案。
 
@@ -93,6 +95,7 @@ npm run test:e2e
 ## 重新生成离线版与二维码
 
 ```bash
+# 默认地址为 https://zhaoqite-arch.github.io/sanji-practice/，可显式传入实际站点地址
 python scripts/build_offline.py --url https://zhaoqite-arch.github.io/sanji-practice/
 node scripts/make_qr.mjs https://zhaoqite-arch.github.io/sanji-practice/
 ```
@@ -103,10 +106,11 @@ node scripts/make_qr.mjs https://zhaoqite-arch.github.io/sanji-practice/
 
 推送到 `main` 后由 GitHub Actions（`.github/workflows/deploy.yml`）自动完成：
 
-1. 首次运行时执行 `bootstrap/bootstrap.sh`：从原公开网页取回 8 个原始文件并校验 SHA-256，应用补丁生成站点、`hero.js` 与离线单文件，并与本地已验证版本的 SHA-256 逐一比对（9/9 一致）；
-2. 生成扫码二维码 PNG 并用 jsQR + ZXing 双解码校验；
-3. 把生成结果回写仓库 `main`（提交信息带 `[skip ci]`，避免循环触发）；
-4. 通过 `actions/configure-pages`、`actions/upload-pages-artifact`、`actions/deploy-pages` 发布到 GitHub Pages（站点根目录为 `_site/`）。
+1. 按 `账号名 + 仓库名` 解析当前站点地址（`https://<owner>.github.io/<repo>/`）；
+2. 首次运行时执行 `bootstrap/bootstrap.sh`：从原公开网页取回 8 个原始文件并校验 SHA-256，应用补丁生成站点、`hero.js` 与离线单文件，并与本地已验证版本的 SHA-256 比对（生成文件 8/8 逐字节一致；离线单文件内嵌站点地址，先归一化地址再校验，内容一致）；
+3. 按当前站点地址重建离线单文件，并生成扫码二维码 PNG、用 jsQR + ZXing 双解码校验；
+4. 把生成结果回写仓库 `main`（提交信息带 `[skip ci]`，避免循环触发）；
+5. 通过 `actions/configure-pages`、`actions/upload-pages-artifact`、`actions/deploy-pages` 发布到 GitHub Pages（站点根目录为 `_site/`）。
 
 也可以在仓库 `Settings → Pages` 查看发布状态；站点内容与仓库根目录的站点文件一致。
 

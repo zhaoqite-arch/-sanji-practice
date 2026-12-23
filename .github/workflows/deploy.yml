@@ -23,6 +23,13 @@ jobs:
         with:
           fetch-depth: 0
 
+      - name: Resolve site URL from repository name
+        run: |
+          REPO_NAME="${GITHUB_REPOSITORY#*/}"
+          SITE_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${REPO_NAME}/"
+          echo "SITE_URL=${SITE_URL}" >> "$GITHUB_ENV"
+          echo "站点地址：${SITE_URL}"
+
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
@@ -36,19 +43,24 @@ jobs:
       - name: Extract bootstrap payload (first run only)
         if: ${{ hashFiles('questions.js') == '' }}
         run: |
-          test -f bootstrap/payload.b64
-          base64 -d bootstrap/payload.b64 | tar -xzf - -C .
-          rm -f bootstrap/payload.b64
+          ls -la bootstrap
+          cat bootstrap/payload.part* > /tmp/payload.b64
+          base64 -d /tmp/payload.b64 | tar -xzf - -C .
+          rm -f bootstrap/payload.part*
+          sha256sum README.md bootstrap/bootstrap.sh
           ls -la
 
       - name: Bootstrap project files from original public site and patches (first run only)
         if: ${{ hashFiles('questions.js') == '' }}
         run: bash bootstrap/bootstrap.sh
 
+      - name: Build offline single-file HTML for the current site URL
+        run: python3 scripts/build_offline.py --url "$SITE_URL"
+
       - name: Install QR tooling and generate verified QR PNG
         run: |
           npm install --no-save --no-audit --no-fund --ignore-scripts qrcode@1.5.4 pngjs@7.0.0 jsqr@1.4.0 @zxing/library@0.21.3
-          node scripts/make_qr.mjs https://zhaoqite-arch.github.io/sanji-practice/
+          node scripts/make_qr.mjs "$SITE_URL"
 
       - name: Commit generated files back to main
         run: |
